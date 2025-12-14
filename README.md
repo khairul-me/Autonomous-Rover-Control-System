@@ -1,218 +1,265 @@
-# Autonomous Rover Control System
+# Autonomous Rover - Unified Project
 
-## Overview
-This project implements a comprehensive autonomous rover control system using RTK GPS for precise navigation, computer vision for precision operations, and various control modes for flexible operation. The system is built on ArduPilot and uses DroneKit-Python for autonomous control.
+**A complete autonomous rover simulation system with ROS 2 Humble and Gazebo 11**
 
-## Table of Contents
-- [System Architecture](#system-architecture)
-- [Hardware Components](#hardware-components)
-- [Software Stack](#software-stack)
-- [Features](#features)
-- [Installation](#installation)
-- [Usage](#usage)
-- [Control Modes](#control-modes)
-- [Code Examples](#code-examples)
-- [Contributing](#contributing)
-- [License](#license)
+---
 
-## System Architecture
+## 🎯 Project Overview
 
-```mermaid
-graph TD
-    A[Raspberry Pi] --> B[Pixhawk]
-    B --> C[RTK GPS]
-    B --> D[Servos]
-    B --> E[Motors]
-    A --> F[JeVois Camera]
-    G[Base Station] --RTCM--> C
-    A --> H[Telemetry]
-    
-    subgraph Control System
-        I[DroneKit] --> J[MAVLink]
-        J --> B
-    end
-    
-    subgraph Navigation
-        K[Waypoint Navigation]
-        L[Velocity Control]
-        M[Precision Landing]
-    end
-```
+This is a unified autonomous rover project featuring:
+- **4-wheel differential drive** rover (Tesla-sized: 4.7m × 1.9m × 1.5m)
+- **Complete sensor suite**: Velodyne VLP16 LiDAR, RealSense D455 camera (RGB+Depth), GPS, IMU
+- **Computing boards**: Jetson, Raspberry Pi, Pixhawk 2.4.8 flight controller
+- **Full autonomy**: Nav2 navigation, SLAM mapping, lane detection, obstacle avoidance
+- **Realistic environment**: Town/street worlds for testing
 
-## Hardware Components
+---
 
-### Required Components:
-1. **Main Controller**
-   - Raspberry Pi (3B+ or newer)
-   - Pixhawk Flight Controller
+## 📦 What's Included
 
-2. **Navigation System**
-   - RTK GPS Module
-   - GPS Base Station
-   - Radio Telemetry Set
+### Sensors
+- **LiDAR**: Velodyne VLP16 (3600 samples, 360°, 100m range, 20 Hz)
+- **Camera**: RealSense D455 RGB (1280x800, 69° FOV, 30 Hz)
+- **Depth Camera**: RealSense D455 Depth (1280x800, 0.1-10m range)
+- **GPS**: GNSS with drift simulation
+- **IMU**: 6-DOF, 200 Hz
 
-3. **Motion Control**
-   - Brushed ESC
-   - Steering Servo
-   - Drive Motors
+### Autonomous Features
+- ✅ **Lane Detection** - OpenCV-based lane following
+- ✅ **Obstacle Avoidance** - LiDAR-based collision prevention
+- ✅ **Pixhawk Bridge** - MAVLink/MAVROS integration
+- ✅ **Nav2 Navigation** - Point A to B autonomous navigation
+- ✅ **SLAM Mapping** - Real-time map building
 
-4. **Vision System**
-   - JeVois Smart Camera
-   - Camera Mount
+---
 
-### Hardware Setup Diagram
+## 🚀 Quick Start
 
-```mermaid
-graph LR
-    A[Power Module] --> B[Pixhawk]
-    B --> C[ESC]
-    C --> D[Motors]
-    B --> E[Servo]
-    F[RTK GPS] --> B
-    G[Telemetry] --> B
-    H[Raspberry Pi] --> B
-    I[JeVois Camera] --> H
-```
+### 1. Build the Workspace
 
-## Software Stack
-
-### Core Components
-
-```mermaid
-graph TD
-    A[Python Scripts] --> B[DroneKit-Python]
-    B --> C[MAVLink]
-    C --> D[Pixhawk/ArduPilot]
-    E[OpenCV] --> A
-    F[JeVois API] --> A
-    G[NumPy] --> A
-```
-### Component interaction diagram:
-![image](https://github.com/user-attachments/assets/9248b456-f676-4baa-9885-0beda8ffb22c)
- 
-### Diagram for the precision landing sequence:
-![image](https://github.com/user-attachments/assets/98e112cc-6c33-4759-9277-878eefb0eb6a)
-
-
-### Key Features:
-1. **RTK GPS Navigation**
-   - Centimeter-level positioning accuracy
-   - Real-time RTCM corrections
-   - Base station integration
-
-2. **Autonomous Control**
-   - Waypoint navigation
-   - Velocity-based movement
-   - Return to Launch (RTL)
-
-3. **Vision Processing**
-   - ArUco marker detection
-   - Precision landing capabilities
-   - Real-time position estimation
-
-## Installation
-
-1. **System Requirements**
 ```bash
-# Update system
-sudo apt-get update && sudo apt-get upgrade
-
-# Install Python dependencies
-pip install dronekit pymavlink numpy opencv-python
+cd /mnt/e/Rover/AutonomousRover
+colcon build --symlink-install
+source install/setup.bash
 ```
 
-2. **Clone Repository**
+### 2. Launch Simulation Only
+
 ```bash
-git clone https://github.com/yourusername/autonomous-rover.git
-cd autonomous-rover
+ros2 launch autonomous_rover simulation.launch.py
 ```
 
-3. **Setup RTK Base Station**
-- Configure RTCM message output
-- Set up radio link with rover
-- Calibrate GPS position
+### 3. Launch Full Autonomous System (Simulation + Navigation)
 
-## Usage
-
-### Basic Operation
-1. Start the base station:
 ```bash
-# Start RTCM corrections
-./start_base_station.sh
+ros2 launch autonomous_rover full_system.launch.py
 ```
 
-2. Launch the rover control script:
-```python
-python rover_control.py --connect /dev/ttyUSB0
+---
+
+## 📁 Project Structure
+
+```
+AutonomousRover/
+├── src/
+│   └── autonomous_rover/
+│       ├── urdf/                    # Robot model
+│       │   └── autonomous_rover.urdf.xacro
+│       ├── worlds/                  # Gazebo environments
+│       │   ├── autonomous_car_world.world
+│       │   └── town_world.world
+│       ├── launch/                  # Launch files
+│       │   ├── simulation.launch.py
+│       │   ├── navigation.launch.py
+│       │   └── full_system.launch.py
+│       ├── config/                  # Configuration
+│       │   ├── nav2_params.yaml
+│       │   └── slam_params.yaml
+│       ├── scripts/                 # Autonomous features
+│       │   ├── lane_detection.py
+│       │   ├── obstacle_avoidance.py
+│       │   └── pixhawk_bridge.py
+│       ├── CMakeLists.txt
+│       └── package.xml
+└── README.md
 ```
 
-### Control Modes
+---
 
-```mermaid
-stateDiagram-v2
-    [*] --> MANUAL
-    MANUAL --> GUIDED
-    GUIDED --> AUTO
-    AUTO --> RTL
-    GUIDED --> RTL
-    RTL --> [*]
-    
-    note right of MANUAL : Direct RC control
-    note right of GUIDED : Script control
-    note right of AUTO : Mission execution
-    note right of RTL : Return to launch
+## 🎮 Usage
+
+### Basic Simulation
+
+Launch Gazebo with the rover:
+
+```bash
+ros2 launch autonomous_rover simulation.launch.py
 ```
 
-### Main Control Functions
+**Published Topics:**
+- `/scan` - LiDAR data
+- `/camera/image_raw` - RGB camera
+- `/camera/depth/image_raw` - Depth camera
+- `/gps/fix` - GPS position
+- `/imu/data` - IMU data
+- `/odom` - Odometry
+- `/cmd_vel` - Velocity commands
 
-```python
-def goto_position(lat, lon, alt):
-    """Navigate to specific GPS coordinates"""
-    point = LocationGlobalRelative(lat, lon, alt)
-    vehicle.simple_goto(point)
+### Autonomous Navigation
 
-def set_velocity(vx, vy, vz):
-    """Control velocity in local NED frame"""
-    msg = vehicle.message_factory.set_position_target_local_ned_encode(...)
-    vehicle.send_mavlink(msg)
+Launch full system with Nav2 and SLAM:
+
+```bash
+ros2 launch autonomous_rover full_system.launch.py
 ```
 
-## Code Structure
+**Wait 30 seconds** for SLAM to initialize, then:
 
-### Core Modules
-1. `connection_test.py`: Vehicle connection and basic checks
-2. `rover_location_based_movement.py`: GPS waypoint navigation
-3. `rover_velocity_based_movement.py`: Velocity control
-4. `precision_landing_jevois.py`: Vision-based landing
+1. Open RViz2: `rviz2`
+2. Add displays: RobotModel, Map, LaserScan, Camera
+3. Use "2D Goal Pose" to set navigation goal
+4. Watch the rover navigate autonomously!
 
-### Example Mission
+### Manual Control
 
-```python
-# Initialize vehicle
-vehicle = connectMyCopter()
-arm()
+Control the rover manually:
 
-# Execute waypoint mission
-waypoints = [
-    LocationGlobalRelative(36.00550, -95.86124, 10),
-    LocationGlobalRelative(36.00607, -95.86107, 10),
-    LocationGlobalRelative(36.00604, -95.86037, 10)
-]
-
-for waypoint in waypoints:
-    goto_position(waypoint)
-
-# Return home
-vehicle.mode = VehicleMode("RTL")
+```bash
+ros2 topic pub /cmd_vel geometry_msgs/Twist "{linear: {x: 1.0}, angular: {z: 0.5}}"
 ```
 
-## Contributing
-Contributions are welcome! Please read our contributing guidelines and submit pull requests to our repository.
+Or use keyboard teleop:
 
-## License
-This project is licensed under the MIT License - see the LICENSE file for details.
+```bash
+ros2 run teleop_twist_keyboard teleop_twist_keyboard
+```
 
-## Contact
-Developer: Md Khairul Islam
-Institution: Hobart and William Smith Colleges
+---
+
+## 🧪 Testing
+
+### Check if Simulation is Running
+
+```bash
+# List all topics
+ros2 topic list
+
+# Echo sensor data
+ros2 topic echo /scan --once
+ros2 topic echo /camera/image_raw --once
+ros2 topic echo /odom --once
+```
+
+### View Camera Feed
+
+```bash
+ros2 run rqt_image_view rqt_image_view
+```
+
+Select topic: `/camera/image_raw`
+
+### Check Navigation Status
+
+```bash
+# List all nodes
+ros2 node list
+
+# Check if Nav2 is running
+ros2 node list | grep nav2
+
+# Check if SLAM is running
+ros2 node list | grep slam
+```
+
+---
+
+## 🔧 Configuration
+
+### Nav2 Parameters
+
+Edit `config/nav2_params.yaml` to adjust:
+- Robot radius: `robot_radius: 1.0`
+- Max speed: `max_vel_x: 2.0`
+- Safety distance: `inflation_radius: 1.5`
+
+### SLAM Parameters
+
+Edit `config/slam_params.yaml` to adjust:
+- Map resolution: `resolution: 0.05`
+- Max laser range: `max_laser_range: 20.0`
+- Loop closing: `do_loop_closing: true`
+
+---
+
+## 🐛 Troubleshooting
+
+### Gazebo Window Not Appearing (WSL2 Display Issue)
+
+**Solution 1: Use WSLg (Windows 11)**
+- WSLg should work automatically
+- Check: `echo $WAYLAND_DISPLAY`
+
+**Solution 2: Use VcXsrv (Windows 10/11)**
+1. Download and install VcXsrv
+2. Run XLaunch with "Disable access control" checked
+3. In WSL: `export DISPLAY=$(cat /etc/resolv.conf | grep nameserver | awk '{print $2}'):0`
+
+**Solution 3: Run Headless + RViz2**
+```bash
+ros2 launch autonomous_rover simulation.launch.py gui:=false
+rviz2  # In another terminal
+```
+
+### Simulation Running But No Topics
+
+```bash
+# Source the workspace
+source /opt/ros/humble/setup.bash
+source install/setup.bash
+
+# Check Gazebo is running
+ps aux | grep gz
+```
+
+### Build Errors
+
+```bash
+# Clean build
+rm -rf build install log
+colcon build --symlink-install
+```
+
+---
+
+## 📊 System Requirements
+
+- **OS**: Ubuntu 22.04 (or WSL2 with Ubuntu 22.04)
+- **ROS**: ROS 2 Humble
+- **Gazebo**: Gazebo 11
+- **RAM**: 8GB minimum, 16GB recommended
+- **Disk**: 10GB free space
+
+---
+
+## 🎓 Next Steps
+
+1. **Test autonomous navigation** - Set waypoints and watch the rover navigate
+2. **Add obstacles** - Insert objects in Gazebo to test obstacle avoidance
+3. **Tune parameters** - Adjust Nav2 and SLAM parameters for better performance
+4. **Extend features** - Add more autonomous capabilities (traffic sign detection, etc.)
+
+---
+
+## 📝 License
+
+MIT License
+
+## 👤 Author
+
+**Md Khairul Islam**  
+Hobart and William Smith Colleges  
 Email: khairul.islam@hws.edu
+
+---
+
+**Ready to run autonomous! 🚗💨**
